@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ЛИСТОК (Listok) — Мини-блокнот быстрых заметок и идей</title>
+  <!-- Подключаем Tailwind CSS для лёгкой и адаптивной сетки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter для чистой и разборчивой типографики -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-stone-50 text-stone-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Аккуратная шапка с названием, коротким девизом и переключателем языка -->
+  <header class="border-b border-stone-200 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <div class="flex items-baseline gap-2.5">
+          <h1 id="brandTitle" class="text-2xl font-bold tracking-tight text-stone-900">ЛИСТОК</h1>
+          <span class="text-sm font-medium text-stone-400">Listok</span>
+        </div>
+        <p id="brandTagline" class="text-sm text-stone-600 mt-1">
+          Спокойный лист для быстрых мыслей, задач и идей без лишнего шума.
+        </p>
+      </div>
+
+      <!-- Переключатель языка интерфейса: ҚАЗ / РУС / ENG -->
+      <div class="inline-flex rounded-lg border border-stone-200 bg-stone-100 p-1 self-start sm:self-auto" role="group" aria-label="Язык интерфейса">
+        <button
+          type="button"
+          data-lang="kk"
+          class="lang-btn px-3 py-1.5 text-xs font-semibold rounded-md text-stone-600 hover:text-stone-900 transition-colors"
+        >
+          ҚАЗ
+        </button>
+        <button
+          type="button"
+          data-lang="ru"
+          class="lang-btn px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-stone-900 shadow-xs transition-colors"
+        >
+          РУС
+        </button>
+        <button
+          type="button"
+          data-lang="en"
+          class="lang-btn px-3 py-1.5 text-xs font-semibold rounded-md text-stone-600 hover:text-stone-900 transition-colors"
+        >
+          ENG
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Основной рабочий контейнер -->
+  <main class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 space-y-8">
+
+    <!-- Простая форма добавления заметки -->
+    <section aria-labelledby="formHeading" class="bg-white border border-stone-200 rounded-xl p-5 sm:p-6">
+      <h2 id="formHeading" class="text-base font-semibold text-stone-900 mb-4">
+        Новая заметка
+      </h2>
+
+      <form id="noteForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Заголовок / тема -->
+          <div class="sm:col-span-2">
+            <label id="titleLabel" for="noteTitle" class="block text-xs font-medium text-stone-600 mb-1.5">
+              Заголовок или тема
+            </label>
+            <input
+              id="noteTitle"
+              type="text"
+              required
+              placeholder="Например, структура лендинга или список книг"
+              class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-500"
+            />
+          </div>
+
+          <!-- Тег-категория -->
+          <div>
+            <label id="tagLabel" for="noteTag" class="block text-xs font-medium text-stone-600 mb-1.5">
+              Категория
+            </label>
+            <select
+              id="noteTag"
+              class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-lg text-stone-900 focus:outline-none focus:bg-white focus:border-stone-500"
+            >
+              <option value="idea" id="optIdea">Идея</option>
+              <option value="task" id="optTask">Задача</option>
+              <option value="note" id="optNote" selected>Заметка</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Текст заметки -->
+        <div>
+          <label id="bodyLabel" for="noteBody" class="block text-xs font-medium text-stone-600 mb-1.5">
+            Текст заметки
+          </label>
+          <textarea
+            id="noteBody"
+            rows="3"
+            required
+            placeholder="Запишите мысль коротко и по делу..."
+            class="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-lg text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-500"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span id="storageHint" class="text-xs text-stone-400">
+            Сохраняется в браузере (localStorage)
+          </span>
+          <button
+            id="submitNoteBtn"
+            type="submit"
+            class="px-4 py-2 text-sm font-medium rounded-lg bg-stone-900 text-white hover:bg-stone-800 transition-colors"
+          >
+            Добавить лист
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Живой список заметок с фильтрацией по тегам -->
+    <section aria-labelledby="listHeading" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 id="listHeading" class="text-base font-semibold text-stone-900">
+            Заметки
+          </h2>
+          <span id="notesCounter" class="text-xs font-medium px-2 py-0.5 rounded-full bg-stone-200 text-stone-700">
+            0
+          </span>
+        </div>
+
+        <!-- Фильтры по тегам -->
+        <div id="filterBar" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Фильтр по тегам">
+          <button
+            type="button"
+            data-filter="all"
+            class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-stone-900 text-white transition-colors"
+          >
+            <span id="filterAll">Все</span>
+          </button>
+          <button
+            type="button"
+            data-filter="idea"
+            class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition-colors"
+          >
+            <span id="filterIdea">Идея</span>
+          </button>
+          <button
+            type="button"
+            data-filter="task"
+            class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition-colors"
+          >
+            <span id="filterTask">Задача</span>
+          </button>
+          <button
+            type="button"
+            data-filter="note"
+            class="filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition-colors"
+          >
+            <span id="filterNote">Заметка</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Контейнер карточек заметок -->
+      <div id="notesList" class="space-y-3">
+        <!-- Заметки рендерятся через JavaScript -->
+      </div>
+
+      <!-- Пустое состояние -->
+      <div id="emptyNotesBox" class="hidden bg-white border border-dashed border-stone-300 rounded-xl p-8 text-center">
+        <p id="emptyNotesText" class="text-sm text-stone-500">
+          В этой категории пока нет заметок. Добавьте первую выше.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Простой подвал -->
+  <footer class="border-t border-stone-200 bg-white py-4">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-stone-400">
+      <span>ЛИСТОК / Listok</span>
+      <span id="footerNote">Локальное хранилище • Без лишних эффектов</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Ключ для хранения заметок и выбранного языка в localStorage.
+     */
+    const STORAGE_KEY_NOTES = 'listok_notes_v1';
+    const STORAGE_KEY_LANG = 'listok_lang_v1';
+
+    /**
+     * Словари интерфейса для трёх языков: ҚАЗ (kk), РУС (ru) и ENG (en).
+     */
+    const UI_TEXT = {
+      ru: {
+        pageTitle: 'ЛИСТОК (Listok) — Мини-блокнот быстрых заметок и идей',
+        brandTitle: 'ЛИСТОК',
+        brandTagline: 'Спокойный лист для быстрых мыслей, задач и идей без лишнего шума.',
+        formHeading: 'Новая заметка',
+        titleLabel: 'Заголовок или тема',
+        titlePlaceholder: 'Например, структура лендинга или список книг',
+        tagLabel: 'Категория',
+        bodyLabel: 'Текст заметки',
+        bodyPlaceholder: 'Запишите мысль коротко и по делу...',
+        storageHint: 'Сохраняется в браузере (localStorage)',
+        submitNoteBtn: 'Добавить лист',
+        listHeading: 'Заметки',
+        filterAll: 'Все',
+        emptyNotesText: 'В этой категории пока нет заметок. Добавьте первую выше.',
+        footerNote: 'Локальное хранилище • Без лишних эффектов',
+        markDone: 'Выполнено',
+        markUndone: 'Вернуть в работу',
+        deleteBtn: 'Удалить',
+        tags: {
+          idea: 'Идея',
+          task: 'Задача',
+          note: 'Заметка'
+        }
+      },
+      kk: {
+        pageTitle: 'ЛИСТОК (Listok) — Жылдам жазбалар мен идеялар блокноты',
+        brandTitle: 'ЛИСТОК',
+        brandTagline: 'Артық шусыз жылдам ойлар, міндеттер мен идеяларға арналған парақ.',
+        formHeading: 'Жаңа жазба',
+        titleLabel: 'Тақырыбы',
+        titlePlaceholder: 'Мысалы, бет құрылымы немесе кітаптар тізімі',
+        tagLabel: 'Санат',
+        bodyLabel: 'Жазба мәтіні',
+        bodyPlaceholder: 'Ойыңызды қысқа әрі нақты жазыңыз...',
+        storageHint: 'Браузерде сақталады (localStorage)',
+        submitNoteBtn: 'Парақ қосу',
+        listHeading: 'Жазбалар',
+        filterAll: 'Барлығы',
+        emptyNotesText: 'Бұл санатта әзірге жазба жоқ. Жоғарыдан біріншісін қосыңыз.',
+        footerNote: 'Жергілікті жад • Артық әсерсіз',
+        markDone: 'Орындалды',
+        markUndone: 'Қайтару',
+        deleteBtn: 'Өшіру',
+        tags: {
+          idea: 'Идея',
+          task: 'Міндет',
+          note: 'Жазба'
+        }
+      },
+      en: {
+        pageTitle: 'LISTOK — Lightweight notebook for quick notes and ideas',
+        brandTitle: 'LISTOK',
+        brandTagline: 'A calm sheet for quick thoughts, tasks, and ideas without clutter.',
+        formHeading: 'New note',
+        titleLabel: 'Title or topic',
+        titlePlaceholder: 'For example, page outline or reading list',
+        tagLabel: 'Category',
+        bodyLabel: 'Note text',
+        bodyPlaceholder: 'Write down your thought clearly and briefly...',
+        storageHint: 'Saved locally in your browser (localStorage)',
+        submitNoteBtn: 'Add note',
+        listHeading: 'Notes',
+        filterAll: 'All',
+        emptyNotesText: 'No notes in this category yet. Add one above.',
+        footerNote: 'Local storage • Clean and fast',
+        markDone: 'Done',
+        markUndone: 'Reopen',
+        deleteBtn: 'Delete',
+        tags: {
+          idea: 'Idea',
+          task: 'Task',
+          note: 'Note'
+        }
+      }
+    };
+
+    /**
+     * Стартовые заметки при первом открытии, если localStorage ещё пуст.
+     */
+    const DEFAULT_NOTES = [
+      {
+        id: 'n-1',
+        title: 'Собрать прототип за вечер',
+        tag: 'idea',
+        body: 'Сделать чистую форму с заголовком, тегом и быстрым сохранением без лишних шагов.',
+        done: false,
+        createdAt: Date.now() - 120000
+      },
+      {
+        id: 'n-2',
+        title: 'Проверить адаптивность на телефоне',
+        tag: 'task',
+        body: 'Убедиться, что поля ввода и кнопки фильтрации удобно нажимаются на узком экране.',
+        done: true,
+        createdAt: Date.now() - 60000
+      },
+      {
+        id: 'n-3',
+        title: 'Мысль про лаконичные интерфейсы',
+        tag: 'note',
+        body: 'Хороший инструмент не отвлекает от сути — текст читается легко, а действия предсказуемы.',
+        done: false,
+        createdAt: Date.now()
+      }
+    ];
+
+    let state = {
+      lang: 'ru',
+      filter: 'all',
+      notes: []
+    };
+
+    /**
+     * Безопасно читает данные из localStorage с запасным вариантом.
+     */
+    function loadFromStorage() {
+      try {
+        const savedLang = localStorage.getItem(STORAGE_KEY_LANG);
+        if (savedLang && UI_TEXT[savedLang]) {
+          state.lang = savedLang;
+        }
+
+        const rawNotes = localStorage.getItem(STORAGE_KEY_NOTES);
+        if (rawNotes !== null) {
+          const parsed = JSON.parse(rawNotes);
+          state.notes = Array.isArray(parsed) ? parsed : DEFAULT_NOTES;
+        } else {
+          state.notes = DEFAULT_NOTES.slice();
+          saveNotes();
+        }
+      } catch (err) {
+        state.notes = DEFAULT_NOTES.slice();
+      }
+    }
+
+    /**
+     * Сохраняет текущий список заметок в localStorage.
+     */
+    function saveNotes() {
+      try {
+        localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(state.notes));
+      } catch (err) {
+        // Игнорируем ошибки квоты/приватного режима без прерывания работы интерфейса
+      }
+    }
+
+    /**
+     * Экранирует спецсимволы HTML для безопасного вывода пользовательского текста.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Применяет выбранный язык к интерфейсу.
+     */
+    function applyLanguage(lang) {
+      if (!UI_TEXT[lang]) return;
+      state.lang = lang;
+      document.documentElement.lang = lang;
+
+      try {
+        localStorage.setItem(STORAGE_KEY_LANG, lang);
+      } catch (err) {
+        // Безопасный обход при недоступности localStorage
+      }
+
+      const t = UI_TEXT[lang];
+      document.title = t.pageTitle;
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-lang') === lang;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-stone-900', active);
+        btn.classList.toggle('shadow-xs', active);
+        btn.classList.toggle('text-stone-600', !active);
+      });
+
+      document.getElementById('brandTitle').textContent = t.brandTitle;
+      document.getElementById('brandTagline').textContent = t.brandTagline;
+      document.getElementById('formHeading').textContent = t.formHeading;
+      document.getElementById('titleLabel').textContent = t.titleLabel;
+      document.getElementById('noteTitle').placeholder = t.titlePlaceholder;
+      document.getElementById('tagLabel').textContent = t.tagLabel;
+      document.getElementById('optIdea').textContent = t.tags.idea;
+      document.getElementById('optTask').textContent = t.tags.task;
+      document.getElementById('optNote').textContent = t.tags.note;
+      document.getElementById('bodyLabel').textContent = t.bodyLabel;
+      document.getElementById('noteBody').placeholder = t.bodyPlaceholder;
+      document.getElementById('storageHint').textContent = t.storageHint;
+      document.getElementById('submitNoteBtn').textContent = t.submitNoteBtn;
+      document.getElementById('listHeading').textContent = t.listHeading;
+      document.getElementById('filterAll').textContent = t.filterAll;
+      document.getElementById('filterIdea').textContent = t.tags.idea;
+      document.getElementById('filterTask').textContent = t.tags.task;
+      document.getElementById('filterNote').textContent = t.tags.note;
+      document.getElementById('emptyNotesText').textContent = t.emptyNotesText;
+      document.getElementById('footerNote').textContent = t.footerNote;
+
+      renderNotes();
+    }
+
+    /**
+     * Возвращает спокойный оттенок бейджа для категории заметки.
+     */
+    function getTagBadgeClasses(tag) {
+      if (tag === 'idea') return 'bg-amber-50 text-amber-800 border-amber-200';
+      if (tag === 'task') return 'bg-sky-50 text-sky-800 border-sky-200';
+      return 'bg-stone-100 text-stone-700 border-stone-200';
+    }
+
+    /**
+     * Рендерит список заметок с учётом активного фильтра.
+     */
+    function renderNotes() {
+      const listEl = document.getElementById('notesList');
+      const emptyEl = document.getElementById('emptyNotesBox');
+      const counterEl = document.getElementById('notesCounter');
+      const t = UI_TEXT[state.lang];
+
+      const filtered = state.notes.filter((n) => state.filter === 'all' || n.tag === state.filter);
+      counterEl.textContent = String(filtered.length);
+
+      listEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      filtered.forEach((note) => {
+        const tagText = t.tags[note.tag] || t.tags.note;
+        const badgeClass = getTagBadgeClasses(note.tag);
+        const card = document.createElement('article');
+
+        card.className = `bg-white border border-stone-200 rounded-xl p-4 sm:p-5 transition-colors ${
+          note.done ? 'opacity-70 bg-stone-50/70' : ''
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-medium px-2.5 py-0.5 rounded-md border ${badgeClass}">
+                  ${escapeHtml(tagText)}
+                </span>
+                <h3 class="text-base font-semibold text-stone-900 break-words ${
+                  note.done ? 'line-through text-stone-500' : ''
+                }">
+                  ${escapeHtml(note.title)}
+                </h3>
+              </div>
+              <p class="text-sm text-stone-600 whitespace-pre-line break-words leading-relaxed">
+                ${escapeHtml(note.body)}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+              <button
+                type="button"
+                onclick="toggleNoteDone('${note.id}')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100 transition-colors"
+              >
+                ${note.done ? t.markUndone : t.markDone}
+              </button>
+              <button
+                type="button"
+                onclick="deleteNote('${note.id}')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-200 text-stone-500 hover:text-red-700 hover:border-red-200 hover:bg-red-50 transition-colors"
+              >
+                ${t.deleteBtn}
+              </button>
+            </div>
+          </div>
+        `;
+
+        listEl.appendChild(card);
+      });
+    }
+
+    /**
+     * Переключает статус выполнения заметки.
+     */
+    function toggleNoteDone(id) {
+      const target = state.notes.find((n) => n.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      saveNotes();
+      renderNotes();
+    }
+
+    /**
+     * Быстро удаляет заметку из списка и localStorage.
+     */
+    function deleteNote(id) {
+      state.notes = state.notes.filter((n) => n.id !== id);
+      saveNotes();
+      renderNotes();
+    }
+
+    // Инициализация событий
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      applyLanguage(state.lang);
+
+      // Переключатель языка
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lang = btn.getAttribute('data-lang');
+          if (lang) applyLanguage(lang);
+        });
+      });
+
+      // Фильтрация по тегам
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filterVal = btn.getAttribute('data-filter') || 'all';
+          state.filter = filterVal;
+
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-filter') === filterVal;
+            b.className = active
+              ? 'filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-stone-900 text-white transition-colors'
+              : 'filter-btn px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 transition-colors';
+          });
+
+          renderNotes();
+        });
+      });
+
+      // Добавление новой заметки
+      document.getElementById('noteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('noteTitle');
+        const tagSelect = document.getElementById('noteTag');
+        const bodyInput = document.getElementById('noteBody');
+
+        const title = titleInput.value.trim();
+        const body = bodyInput.value.trim();
+        const tag = tagSelect.value || 'note';
+
+        if (!title || !body) return;
+
+        state.notes.unshift({
+          id: `n-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          tag,
+          body,
+          done: false,
+          createdAt: Date.now()
+        });
+
+        saveNotes();
+        renderNotes();
+
+        titleInput.value = '';
+        bodyInput.value = '';
+        titleInput.focus();
+      });
+    });
+  </script>
+</body>
+</html>
